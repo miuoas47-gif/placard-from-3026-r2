@@ -32,11 +32,16 @@ def main() -> int:
         print("placard must be exactly one sentence", file=sys.stderr)
         return 1
 
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "output")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "output") or "output"
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
     with open(out_path, "w", encoding="utf-8", newline="") as f:
         f.write(text)
+    with open(out_path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != text:
+        print("entry.txt round-trip mismatch", file=sys.stderr)
+        return 1
     print(f"wrote {out_path} ({len(text)} characters)")
     return 0
 
